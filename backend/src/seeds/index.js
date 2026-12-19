@@ -1,7 +1,8 @@
-// The renderer still needs its basic typography, spacing and control tokens
-// when the theme catalogue is empty. Never seed or list this internal fallback.
-const SYSTEM_DESIGN_SYSTEMS = [require('./skeuomorphism'), require('./quest'), require('./sketchbook'), require('./bonfire'), require('./lilac'), require('./paprika'), require('./signal')];
-const DEFAULT_DESIGN_SYSTEM = SYSTEM_DESIGN_SYSTEMS[0] || require('../generated/fallback.json');
+const DEFAULT_DESIGN_SYSTEM = require('./lilac');
+const SYSTEM_DESIGN_SYSTEMS = [
+  DEFAULT_DESIGN_SYSTEM, require('./skeuomorphism'), require('./quest'), require('./sketchbook'),
+  require('./bonfire'), require('./paprika'), require('./signal'),
+];
 const DEFAULT_DESIGN_SYSTEM_SLUG = DEFAULT_DESIGN_SYSTEM.slug;
 const RETIRED_DESIGN_SYSTEM_SLUGS = [
   'wsl-default', 'glass', 'blueprint', 'orbit', 'lumen', 'frost', 'canvas-light', 'fallback',

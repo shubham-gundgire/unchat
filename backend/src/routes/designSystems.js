@@ -4,6 +4,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const multer = require('multer');
 const db = require('../db');
+const { DEFAULT_DESIGN_SYSTEM_SLUG } = require('../seeds');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -142,9 +143,9 @@ router.get('/', async (req, res) => {
         SELECT *
         FROM design_systems
         WHERE is_system = TRUE OR (user_id = $1 AND $2::boolean)
-        ORDER BY is_system DESC, created_at ASC
+        ORDER BY is_system DESC, (slug = $3) DESC, created_at ASC
       `,
-      [req.user.id, themeEditing()]
+      [req.user.id, themeEditing(), DEFAULT_DESIGN_SYSTEM_SLUG]
     );
     return res.json({ designSystems: rows.map(serializeRow) });
   } catch (err) {

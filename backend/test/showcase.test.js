@@ -8,13 +8,21 @@ const { resolveDesignSystem } = require('../src/services/designSystemCompiler');
 const { selectKits } = require('../src/services/kits');
 const db = require('../src/db');
 
+test('new chats default to Lilac without changing named themes or starter designs', async () => {
+  const { DEFAULT_DESIGN_SYSTEM_SLUG } = require('../src/seeds');
+  assert.equal(DEFAULT_DESIGN_SYSTEM_SLUG, 'lilac');
+  assert.equal((await resolveDesignSystem('u')).slug, 'lilac');
+  assert.equal((await resolveDesignSystem('u', 'quest')).slug, 'quest');
+  assert.equal(requestedStarter('Open Calculator').theme, 'skeuomorphism');
+});
+
 test('every gallery app reproduces in a fresh agent turn', async t => {
   const entries = loadStarters();
   assert.deepEqual(entries.map(s=>s.id),['calculator','groovebox','chess','tic-tac-toe','sudoku','diagram-maker','video-hub','lilac-market','lilac-weather','paprika-eats','graphing-calc','flashcards','brainstorm','focus-timer','split-bills']);
   for (const field of ['id','name','code']) assert.equal(new Set(entries.map(s=>s[field])).size,entries.length);
   assert.deepEqual([...new Set(entries.map(s=>s.theme))],['skeuomorphism','quest','sketchbook','bonfire','lilac','paprika','signal']);
   for (const id of ['arcade','blaze','campus','whiteboard','halo','tactile','showcase-music']) {
-    assert.equal((await resolveDesignSystem('u',id)).slug,'skeuomorphism');
+    assert.equal((await resolveDesignSystem('u',id)).slug,'lilac');
   }
   let row;
   t.mock.method(db,'query',async(sql,args)=>{
@@ -96,7 +104,7 @@ test('vision accepts bounded photos, strips invented prices and deduplicates set
 
 test('retired styles do not reappear in saved cards, and the source data stays intact',()=>{
   const { withoutRetiredTheme, SYSTEM_DESIGN_SYSTEMS } = require('../src/seeds');
-  assert.deepEqual(SYSTEM_DESIGN_SYSTEMS.map(d=>d.slug),['skeuomorphism','quest','sketchbook','bonfire','lilac','paprika','signal']);
+  assert.deepEqual(SYSTEM_DESIGN_SYSTEMS.map(d=>d.slug),['lilac','skeuomorphism','quest','sketchbook','bonfire','paprika','signal']);
   for(const system of SYSTEM_DESIGN_SYSTEMS) for(const recipe of system.recipes) {
     assert.deepEqual(validateOpenUi(recipe.code,system).errors,[],system.slug+' '+recipe.id);
   }

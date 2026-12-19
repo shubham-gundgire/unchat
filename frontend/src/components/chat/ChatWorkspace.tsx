@@ -267,6 +267,7 @@ export function ChatWorkspace({
   const handleNewChat = () => {
     setView("chat");
     resetConversation();
+    setThemeId(designSystems[0]?.slug ?? "");
     setActiveSessionId(null);
     setActiveSession(null);
     setMessages([]);

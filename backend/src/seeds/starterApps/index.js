@@ -1,5 +1,5 @@
 // The gallery and the agent compile the same allowlisted OpenUI programs.
-const { recipes: _recipes, ...design } = require('..').DEFAULT_DESIGN_SYSTEM;
+const { recipes: _recipes, ...design } = require('..').SYSTEM_DESIGN_SYSTEMS.find(d => d.slug === 'skeuomorphism');
 const { recipes: _questRecipes, ...quest } = require('..').SYSTEM_DESIGN_SYSTEMS.find(d => d.slug === 'quest');
 const { recipes: _sketchRecipes, ...sketchbook } = require('..').SYSTEM_DESIGN_SYSTEMS.find(d => d.slug === 'sketchbook');
 const { recipes: _bonfireRecipes, ...bonfire } = require('..').SYSTEM_DESIGN_SYSTEMS.find(d => d.slug === 'bonfire');
