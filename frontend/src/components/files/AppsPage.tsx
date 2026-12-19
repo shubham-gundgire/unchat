@@ -7,7 +7,7 @@ import { ArtifactView } from "@/components/artifact/ArtifactView";
 import { formatWhen } from "./FileTypeIcon";
 
 /** The width an app is drawn at inside its card, before it is scaled down to fit. */
-const DRAW_WIDTH = 1000;
+const DRAW_WIDTH = 900;
 const THUMB_HEIGHT = 200;
 
 /**
@@ -161,7 +161,7 @@ function AppCard({
 }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
-  const [scale, setScale] = useState(0.28);
+  const previewRef = useRef<HTMLDivElement | null>(null);
 
   // Drawn only once the card scrolls into view: a long list of apps stays light.
   useEffect(() => {
@@ -177,15 +177,29 @@ function AppCard({
       { rootMargin: "200px" }
     );
     io.observe(el);
-    const fit = () => setScale(Math.max(0.18, el.clientWidth / DRAW_WIDTH));
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => {
-      io.disconnect();
-      ro.disconnect();
-    };
+    return () => io.disconnect();
   }, []);
+
+  // The actual height depends on the app, its state and loaded fonts. Measure
+  // unscaled content so changing the transform cannot trigger another resize.
+  useEffect(() => {
+    const frame = frameRef.current;
+    const preview = previewRef.current;
+    if (!visible || !frame || !preview) return;
+    const fit = () => {
+      const width = frame.clientWidth - 16;
+      const height = frame.clientHeight - 16;
+      if (width <= 0 || height <= 0 || !preview.offsetHeight) return;
+      const scale = Math.min(width / DRAW_WIDTH, height / preview.offsetHeight);
+      preview.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      preview.style.visibility = "visible";
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(frame);
+    observer.observe(preview);
+    fit();
+    return () => observer.disconnect();
+  }, [visible]);
 
   return (
     // A div, not a button: the app drawn inside has buttons and fields of its own.
@@ -205,10 +219,11 @@ function AppCard({
         {visible ? (
           // inert: nothing in a preview can be focused, clicked or typed into.
           <div
+            ref={previewRef}
             aria-hidden
             {...({ inert: true } as Record<string, boolean>)}
-            className="pointer-events-none absolute top-0 left-0 origin-top-left"
-            style={{ width: DRAW_WIDTH, transform: `scale(${scale})`, padding: 24 }}
+            className="pointer-events-none absolute top-1/2 left-1/2"
+            style={{ width: DRAW_WIDTH, visibility: "hidden" }}
           >
             <ArtifactView artifact={artifact} preview />
           </div>
@@ -217,7 +232,6 @@ function AppCard({
             <Loader2 className="h-4 w-4 animate-spin text-[#C9CDD4]" />
           </div>
         )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#F4F5F7] to-transparent" />
       </div>
       <div className="flex flex-col gap-1 px-4 py-3">
         <span className="flex items-center gap-2 text-[14px] font-medium tracking-[-0.01em] text-[#111113]">

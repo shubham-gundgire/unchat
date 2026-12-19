@@ -140,3 +140,37 @@
 .hw-wave {padding:8px 10px}
 .hw-wave svg {display:block;width:100%;height:clamp(64px,14cqi,120px);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--lamp) 55%,transparent))}
 .hw-wave figcaption {margin-top:6px}
+
+/* The scientific calculator and timer, including saved copies, use the
+   original instrument finish names. Keep them scoped to these enclosures. */
+[data-instruments] .bg-sheen.shadow-body {
+  --k-ink:#f4f7ff;--k-ink-muted:#ced3df;--k-surface:#292d35;--k-surface-alt:#373c46;--k-line:#646873;
+  color:var(--k-ink);background:linear-gradient(150deg,#484e5a,#292d36 48%,#1a1d24);
+  border:1px solid #171920;border-radius:26px;box-shadow:var(--rim),0 9px 14px -6px #080a1099;
+}
+[data-instruments] .bg-sheen.bg-red-deep {
+  background:linear-gradient(155deg,#b2382c,#84231f 45%,#531819);border-color:#571415;
+}
+[data-instruments] .bg-sheen {
+  & .bg-glass {background:linear-gradient(160deg,#171d25,#080b10);box-shadow:inset 0 3px 7px #000,0 1px 1px #fff5;color:#edf3fc}
+  & .bg-well {background:#090c1459;box-shadow:inset 0 2px 4px #0006,0 1px 1px #fff2}
+  & .bg-key {background:linear-gradient(#494e59,#282c36);color:#fff;box-shadow:var(--rim),var(--seat)}
+  & .bg-blue-deep {background:linear-gradient(#465978,#26334f)}
+  & .bg-violet-deep {background:linear-gradient(#645981,#3b3459)}
+  & .bg-orange-deep, & .bg-gold-deep {background:linear-gradient(#ff7625,#ce3907)}
+  & .bg-red-deep {background:linear-gradient(#be4437,#84231f)}
+  & .bg-green-deep {background:linear-gradient(#267965,#135244)}
+  & .text-surface-content-muted, & .text-surface-content-faint {color:#d9dce5}
+  & .text-green {color:#97f5c4}
+  & .text-red {color:#ff9787}
+  & .text-blue {color:#9fd5ff}
+  & .text-gold {color:#ffc469}
+  & .text-teal {color:#63e3de}
+  & .text-pink {color:#ff9bc1}
+  & .bg-green {background-color:#65e7af}
+  & .bg-teal {background-color:#63e3de}
+  & .bg-pink {background-color:#ff9bc1}
+  & .bg-gold {background-color:#ffc469}
+  & .text-shadow-glow {text-shadow:0 0 12px currentColor}
+  & .shadow-glow {box-shadow:0 0 7px currentColor}
+}
