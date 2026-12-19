@@ -10,10 +10,14 @@ const inter = localFont({
   display: "swap",
 });
 
+const title = `${APP_NAME} — Build apps and live dashboards with AI`;
+const description = `Ask ${APP_NAME} to analyze your files, research the web, or build an interactive app. Explore the results on a live board and share them with a link.`;
+
 export const metadata: Metadata = {
-  title: `${APP_NAME} — Turn Documents, CSVs & URLs into Living Interfaces`,
-  description:
-    `Upload documents, query multiple CSVs, mount reusable folders, or paste any URL — ${APP_NAME} transforms your context into interactive OpenUI interfaces.`,
+  title,
+  description,
+  openGraph: { title, description, siteName: APP_NAME, type: "website" },
+  twitter: { card: "summary", title, description },
 };
 
 export default function RootLayout({

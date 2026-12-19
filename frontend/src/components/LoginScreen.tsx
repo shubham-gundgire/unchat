@@ -337,16 +337,15 @@ export function LoginScreen() {
       <main className="relative z-20 mx-auto flex w-full max-w-[780px] shrink-0 flex-col items-center justify-center px-4 pt-[52px] text-center sm:px-6 sm:pt-[60px] xl:pt-[clamp(32px,5svh,72px)]">
         <FormaLogoBadge size="md" />
 
-        <h1 className="mt-4 text-[30px] leading-[1.14] font-medium tracking-[-0.035em] text-[#111113] sm:text-[42px] lg:text-[52px] lg:leading-[1.08]">
-          Ask your files anything.
+        <h1 className="mt-4 text-[clamp(23px,7.4vw,30px)] leading-[1.14] font-medium tracking-[-0.035em] text-[#111113] sm:text-[42px] lg:text-[52px] lg:leading-[1.08]">
+          Ask anything.
           <br />
-          Get answers as living UI.
+          Get answers you can use.
         </h1>
 
-        <p className="mt-3 max-w-[490px] text-[12.5px] leading-[1.6] font-normal text-[#6E727A] sm:text-[13.5px]">
-          Drop PDFs, query multiple CSVs, pull entire folders into a chat
-          session, or paste any URL — {APP_NAME} responds with interactive charts,
-          tables, and pages instead of walls of text.
+        <p className="mt-3 max-w-[490px] text-balance text-[12.5px] leading-[1.6] font-normal text-[#6E727A] sm:text-[13.5px]">
+          Ask {APP_NAME} to turn a spreadsheet into a live dashboard, compare
+          prices across the web, or build an app you can share with a link.
         </p>
 
         {errorMessage && (
