@@ -1,0 +1,57 @@
+root = Stack([card])
+$expr = ""
+$result = "0"
+$msg = ""
+$angle = "DEG"
+$memory = 0
+$history = []
+$f1 = "sin(x)"
+$f2 = "x^2/4"
+$f3 = "2*cos(x/2)"
+$xmin = -10
+$xmax = 10
+card = Box([Keys(kmap), plate, Segments(["Calculator", "Graph"], [calc, graph], "flex-1 h-10 rounded-md text-body-4 font-semibold leading-none", "bg-key bg-dome shadow-key text-base-white", "text-surface-content-muted", "p-1 rounded-lg bg-well shadow-well flex gap-1")], "w-full max-w-[560px] mx-auto rounded-3xl bg-slate bg-sheen shadow-body p-5 flex flex-col gap-4 font-sans text-base-white")
+plate = Box([Box([], "w-2 h-2 shrink-0 rounded-circle bg-green text-green shadow-glow"), Txt("Scientific", "text-sub-3 font-semibold tracking-wide leading-none"), Txt("M", "ml-auto font-mono text-sub-3 leading-none " + ($memory != 0 ? "text-gold text-shadow-glow" : "text-surface-content-faint")), Box([Txt($angle, "text-body-7 font-semibold tracking-widest leading-none")], "h-9 px-3 shrink-0 rounded-pill bg-key bg-dome shadow-key flex items-center justify-center", Action([@Set($angle, $angle == "DEG" ? "RAD" : "DEG")]))], "flex items-center gap-2.5")
+kmap = {Enter: eqAct, Backspace: bsAct, "0": k0, "1": k1, "2": k2, "3": k3, "4": k4, "5": k5, "6": k6, "7": k7, "8": k8, "9": k9, "+": kp, "-": km, "*": kt, "/": kd, ".": kdot, "(": kl, ")": kr, "^": kpow}
+k0 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "0"), @Set($msg, ""), @Set($fresh, 0)])
+k1 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "1"), @Set($msg, ""), @Set($fresh, 0)])
+k2 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "2"), @Set($msg, ""), @Set($fresh, 0)])
+k3 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "3"), @Set($msg, ""), @Set($fresh, 0)])
+k4 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "4"), @Set($msg, ""), @Set($fresh, 0)])
+k5 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "5"), @Set($msg, ""), @Set($fresh, 0)])
+k6 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "6"), @Set($msg, ""), @Set($fresh, 0)])
+k7 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "7"), @Set($msg, ""), @Set($fresh, 0)])
+k8 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "8"), @Set($msg, ""), @Set($fresh, 0)])
+k9 = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "9"), @Set($msg, ""), @Set($fresh, 0)])
+kp = Action([@Set($expr, $expr + "+"), @Set($msg, ""), @Set($fresh, 0)])
+km = Action([@Set($expr, $expr + "-"), @Set($msg, ""), @Set($fresh, 0)])
+kt = Action([@Set($expr, $expr + "*"), @Set($msg, ""), @Set($fresh, 0)])
+kd = Action([@Set($expr, $expr + "/"), @Set($msg, ""), @Set($fresh, 0)])
+kdot = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "."), @Set($msg, ""), @Set($fresh, 0)])
+kl = Action([@Set($expr, ($fresh == 1 ? "" : $expr) + "("), @Set($msg, ""), @Set($fresh, 0)])
+kr = Action([@Set($expr, $expr + ")"), @Set($msg, ""), @Set($fresh, 0)])
+kpow = Action([@Set($expr, $expr + "^"), @Set($msg, ""), @Set($fresh, 0)])
+bsAct = Action([@Set($fresh, 0), @Set($expr, @Len($expr) > 0 ? @Join(@Drop(@Split($expr, ""), @Len($expr) - 1), "") : ""), @Set($msg, "")])
+eqAct = Action([@Set($calc, @Calc($expr)), @Set($msg, $expr == "" ? "Type something first." : (@Has($expr, "/0") && !@Has($expr, "/0.") ? "Can't divide by zero." : ($calc == "Error" ? "That expression looks incomplete. Check brackets and operators." : ""))), @Set($result, $msg == "" && $expr != "" ? @Fmt($calc, "number", 10) : $result), @Set($history, $msg == "" && $expr != "" ? (@Len($history) >= 10 ? @Add(@Drop($history, 9), {e: $expr, r: @Fmt($calc, "number", 10)}, 0) : @Add($history, {e: $expr, r: @Fmt($calc, "number", 10)}, 0)) : $history), @Set($expr, $msg == "" && $expr != "" ? "" + @Calc("round(x, 10)", {x: $calc}) : $expr), @Set($fresh, $msg == "" ? 1 : 0)])
+$calc = 0
+$fresh = 0
+screen = Box([Box([Txt("Expression", "leading-none"), Txt($angle, "leading-none")], "flex items-center justify-between text-body-7 tracking-widest uppercase opacity-70"), Txt($expr == "" ? "0" : $expr, "block w-full text-body-3 tracking-wider leading-tight text-right break-all opacity-70"), Txt($msg != "" ? $msg : $result, "block w-full text-right leading-tight break-all text-shadow-glow " + ($msg != "" ? "text-sub-2 text-gold" : "text-h2"))], "rounded-2xl bg-glass shadow-screen px-4 py-4 min-h-[170px] flex flex-col justify-between gap-2 font-mono text-green")
+keyCls = "h-12 rounded-xl bg-key bg-dome shadow-key text-base-white text-sub-4 font-semibold leading-none flex items-center justify-center"
+fnCls = "h-12 rounded-xl bg-blue-deep bg-dome shadow-key text-base-white text-sub-5 font-semibold leading-none flex items-center justify-center"
+memCls = "h-10 rounded-xl bg-violet-deep bg-dome shadow-key text-base-white text-sub-5 font-semibold leading-none flex items-center justify-center"
+opCls = "h-12 rounded-xl bg-orange-deep bg-dome shadow-key text-base-white text-sub-3 font-semibold leading-none flex items-center justify-center"
+mem = [{l: "MC", a: Action([@Set($memory, 0)])}, {l: "MR", a: Action([@Set($expr, ($fresh == 1 ? "" : $expr) + @Calc("round(x, 10)", {x: $memory})), @Set($msg, ""), @Set($fresh, 0)])}, {l: "M+", a: Action([@Set($memory, $memory + @Calc($result))])}, {l: "M-", a: Action([@Set($memory, $memory - @Calc($result))])}]
+memRow = Box(@Each(mem, "m", Box([Txt(m.l)], memCls, m.a)), "grid grid-cols-4 gap-2")
+sci = [{l: "sin", t: "sin(", c: "sin(pi/180*", r: "sin("}, {l: "cos", t: "cos("}, {l: "tan", t: "tan("}, {l: "ln", t: "ln("}, {l: "log", t: "log("}, {l: "√", t: "sqrt("}, {l: "π", t: "pi"}, {l: "e", t: "e"}, {l: "%", t: "%"}, {l: "^", t: "^"}, {l: "(", t: "("}, {l: ")", t: ")"}]
+sciRow = Box(@Each(sci, "s", Box([Txt(s.l)], fnCls, Action([@Set($expr, (($fresh == 1 && s.l != "^" && s.l != "%") ? "" : $expr) + ((s.l == "sin" || s.l == "cos" || s.l == "tan") && $angle == "DEG" ? s.t + "pi/180*" : s.t)), @Set($msg, ""), @Set($fresh, 0)]))), "grid grid-cols-6 gap-2")
+pad = [{l: "7", t: "7"}, {l: "8", t: "8"}, {l: "9", t: "9"}, {l: "÷", t: "/", o: 1}, {l: "4", t: "4"}, {l: "5", t: "5"}, {l: "6", t: "6"}, {l: "×", t: "*", o: 1}, {l: "1", t: "1"}, {l: "2", t: "2"}, {l: "3", t: "3"}, {l: "-", t: "-", o: 1}, {l: "0", t: "0"}, {l: ".", t: "."}, {l: "±", t: "neg"}, {l: "+", t: "+", o: 1}]
+padGrid = Box(@Each(pad, "p", Box([Txt(p.l)], p.o == 1 ? opCls : keyCls, Action([@Set($expr, p.t == "neg" ? ($expr == "" ? "" : "-(" + $expr + ")") : (($fresh == 1 && p.o != 1) ? "" : $expr) + p.t), @Set($msg, ""), @Set($fresh, 0)]))), "grid grid-cols-4 gap-2")
+bottom = Box([Box([Txt("AC", "leading-none")], "h-12 rounded-pill bg-red-deep bg-dome shadow-key text-base-white text-sub-3 font-semibold flex items-center justify-center", Action([@Set($expr, ""), @Set($result, "0"), @Set($msg, "")])), Box([Icon("delete", "w-5 h-5")], "h-12 rounded-pill bg-key bg-dome shadow-key text-base-white flex items-center justify-center", bsAct), Box([Txt("=", "leading-none")], "col-span-2 h-12 rounded-pill bg-green-deep bg-dome shadow-key text-base-white text-h6 font-semibold flex items-center justify-center", eqAct)], "grid grid-cols-4 gap-2")
+tape = Box([Txt("History, last 10 (tap to reuse)", "block text-body-7 font-semibold uppercase tracking-widest text-surface-content-muted"), @Len($history) == 0 ? Txt("Your calculations will appear here.", "block text-body-5 text-surface-content-muted") : Box(@Each($history, "h", Box([Txt(h.e, "min-w-0 truncate font-mono text-body-5"), Txt("= " + h.r, "ml-auto shrink-0 font-mono text-sub-4 text-green")], "flex items-center gap-3 p-3 rounded-xl bg-base-black/30 min-h-[40px]", Action([@Set($expr, h.e), @Set($msg, "")]))), "flex flex-col gap-2")], "rounded-xl bg-well shadow-well p-4 flex flex-col gap-3")
+calc = Box([screen, memRow, sciRow, padGrid, bottom, tape], "flex flex-col gap-3 pt-3")
+valid = @Calc("a < b", {a: $xmin, b: $xmax}) == 1
+fieldBox = Box([Box([Box([], "w-3 h-3 rounded-circle bg-teal"), Input("f1", "sin(x)", "text", "flex-1 h-11 px-3 rounded-lg bg-glass shadow-well font-mono text-body-3 text-teal")], "flex items-center gap-3"), Box([Box([], "w-3 h-3 rounded-circle bg-gold"), Input("f2", "x^2/4", "text", "flex-1 h-11 px-3 rounded-lg bg-glass shadow-well font-mono text-body-3 text-gold")], "flex items-center gap-3"), Box([Box([], "w-3 h-3 rounded-circle bg-pink"), Input("f3", "2*cos(x/2)", "text", "flex-1 h-11 px-3 rounded-lg bg-glass shadow-well font-mono text-body-3 text-pink")], "flex items-center gap-3")], "rounded-xl bg-well shadow-well p-4 flex flex-col gap-3")
+rangeBox = Box([Box([Txt("x min", "block text-body-7 font-semibold uppercase tracking-widest text-surface-content-muted"), Input("xmin", "-10", "number", "w-full h-11 px-3 rounded-lg bg-glass shadow-well font-mono text-body-3 text-base-white")], "flex flex-col gap-2"), Box([Txt("x max", "block text-body-7 font-semibold uppercase tracking-widest text-surface-content-muted"), Input("xmax", "10", "number", "w-full h-11 px-3 rounded-lg bg-glass shadow-well font-mono text-body-3 text-base-white")], "flex flex-col gap-2")], "grid grid-cols-2 gap-3")
+rangeMsg = Txt(valid ? "Tip: use a in any function, e.g. a*sin(x), and move the slider below the plot." : "x min must be smaller than x max, so the plot keeps its last valid range.", "block text-body-5 " + (valid ? "text-surface-content-muted" : "text-gold"))
+plotBox = Box([Txt("Plot of y1, y2 and y3", "block text-body-7 font-semibold uppercase tracking-widest text-surface-content-muted"), Box(@Each([{c: "bg-teal", n: "y1", f: $f1}, {c: "bg-gold", n: "y2", f: $f2}, {c: "bg-pink", n: "y3", f: $f3}], "g", Box([Box([], "w-3 h-3 shrink-0 rounded-circle shadow-glow " + g.c), Txt(g.n + " = " + g.f, "min-w-0 truncate font-mono text-body-6")], "flex items-center gap-2 min-w-0")), "grid grid-cols-3 gap-2"), Plot([{fn: $f1, label: "y1"}, {fn: $f2, label: "y2"}, {fn: $f3, label: "y3"}], valid ? [$xmin, $xmax] : [-10, 10], null, null, [{name: "a", min: -5, max: 5, value: 1, step: 0.1, label: "a"}], "x", "y", "w-full")], "rounded-xl bg-well shadow-well p-4 flex flex-col gap-3")
+graph = Box([fieldBox, rangeBox, rangeMsg, plotBox], "flex flex-col gap-3 pt-3")

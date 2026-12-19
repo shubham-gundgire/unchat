@@ -1,0 +1,216 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { LayoutGrid, Link2, Loader2, MessageSquare, Search, Sparkles } from "lucide-react";
+import type { AppSummary, Artifact, StarterApp } from "@/lib/api";
+import { ArtifactView } from "@/components/artifact/ArtifactView";
+import { formatWhen } from "./FileTypeIcon";
+
+/** The width an app is drawn at inside its card, before it is scaled down to fit. */
+const DRAW_WIDTH = 1000;
+const THUMB_HEIGHT = 200;
+
+/**
+ * Every app the person has made, each shown as itself: the real app drawn small,
+ * with what it remembers. Opening one starts a new chat with the app beside it,
+ * so the person can use it, or ask for changes, from a clean conversation.
+ */
+export function AppsPage({
+  apps,
+  loading,
+  onOpenApp,
+  starters = [],
+  openingStarter = null,
+  onOpenStarter,
+}: {
+  apps: AppSummary[];
+  loading: boolean;
+  onOpenApp: (app: AppSummary) => void;
+  starters?: StarterApp[];
+  openingStarter?: string | null;
+  onOpenStarter?: (starter: StarterApp) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const shown = apps.filter((a) => !q || a.title.toLowerCase().includes(q) || a.session_title.toLowerCase().includes(q));
+  const shownStarters = starters.filter((s) => !q || s.name.toLowerCase().includes(q) || s.blurb.toLowerCase().includes(q));
+
+  return (
+    <div className="animate-page-in relative z-10 flex-1 overflow-y-auto">
+      <div className="mx-auto w-full max-w-[1180px] px-6 pt-16 pb-12">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-[24px] font-medium tracking-[-0.03em] text-[#111113]">Apps</h1>
+            <p className="mt-1 text-[13px] text-[#7B808A]">Open an app or ask the agent to build it by name.</p>
+          </div>
+          <div className="flex w-[260px] items-center gap-2 rounded-xl border border-[#E6E8EC] bg-white px-3 py-2">
+            <Search className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search apps"
+              className="w-full bg-transparent text-[13px] text-[#111113] outline-none placeholder:text-[#9CA3AF]"
+            />
+          </div>
+        </div>
+
+        {shownStarters.length > 0 && onOpenStarter && (
+          <section className="mt-8">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-[#7B808A]" />
+              <h2 className="text-[13px] font-medium text-[#111113]">Starter apps</h2>
+              <span className="text-[12px] text-[#9CA3AF]">Built in OpenUI. Opening one gives you your own copy in a new chat.</span>
+            </div>
+            <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+              {shownStarters.map((s) => (
+                <AppCard
+                  key={s.id}
+                  artifact={s.preview}
+                  title={s.name}
+                  busy={openingStarter === s.id}
+                  meta={<span className="line-clamp-2 whitespace-normal">{s.blurb}</span>}
+                  onOpen={() => onOpenStarter(s)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {shownStarters.length > 0 && shown.length > 0 && onOpenStarter && (
+          <h2 className="mt-10 text-[13px] font-medium text-[#111113]">Your apps</h2>
+        )}
+
+        {shown.length === 0 && shownStarters.length > 0 ? null : shown.length === 0 ? (
+          <div className="flex flex-col items-center py-24 text-center text-[13px] text-[#9CA3AF]">
+            {loading ? (
+              <span className="inline-flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Loading your apps…
+              </span>
+            ) : apps.length === 0 ? (
+              <>
+                <LayoutGrid className="mb-3 h-8 w-8 text-[#C9CDD4]" />
+                Open a starter to create your first app.
+              </>
+            ) : (
+              "No apps match."
+            )}
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+            {shown.map((app) => (
+              <AppCard
+                key={app.id}
+                artifact={app}
+                title={app.title}
+                onOpen={() => onOpenApp(app)}
+                meta={
+                  <>
+                    {app.session_title && (
+                      <>
+                        <MessageSquare className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{app.session_title}</span>
+                        <span>·</span>
+                      </>
+                    )}
+                    <span className="shrink-0">{formatWhen(app.updated_at)}</span>
+                    {app.shared && (
+                      <span className="ml-1 inline-flex shrink-0 items-center gap-1 text-[#047857]">
+                        <Link2 className="h-3 w-3" />
+                        Shared
+                      </span>
+                    )}
+                  </>
+                }
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AppCard({
+  artifact,
+  title,
+  meta,
+  onOpen,
+  busy = false,
+}: {
+  artifact: Artifact;
+  title: string;
+  meta: React.ReactNode;
+  onOpen: () => void;
+  busy?: boolean;
+}) {
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+  const [scale, setScale] = useState(0.28);
+
+  // Drawn only once the card scrolls into view: a long list of apps stays light.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    io.observe(el);
+    const fit = () => setScale(Math.max(0.18, el.clientWidth / DRAW_WIDTH));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => {
+      io.disconnect();
+      ro.disconnect();
+    };
+  }, []);
+
+  return (
+    // A div, not a button: the app drawn inside has buttons and fields of its own.
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#E6E8EC] bg-white text-left transition hover:-translate-y-0.5 hover:border-[#D3D6DC] hover:shadow-[0_14px_36px_-14px_rgba(17,17,19,0.22)] focus-visible:outline-2 focus-visible:outline-[#111113]"
+    >
+      <div ref={frameRef} className="relative w-full overflow-hidden border-b border-[#EEF0F3] bg-[#F4F5F7]" style={{ height: THUMB_HEIGHT }}>
+        {visible ? (
+          // inert: nothing in a preview can be focused, clicked or typed into.
+          <div
+            aria-hidden
+            {...({ inert: true } as Record<string, boolean>)}
+            className="pointer-events-none absolute top-0 left-0 origin-top-left"
+            style={{ width: DRAW_WIDTH, transform: `scale(${scale})`, padding: 24 }}
+          >
+            <ArtifactView artifact={artifact} preview />
+          </div>
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <Loader2 className="h-4 w-4 animate-spin text-[#C9CDD4]" />
+          </div>
+        )}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#F4F5F7] to-transparent" />
+      </div>
+      <div className="flex flex-col gap-1 px-4 py-3">
+        <span className="flex items-center gap-2 text-[14px] font-medium tracking-[-0.01em] text-[#111113]">
+          <span className="truncate">{title}</span>
+          {busy && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#9CA3AF]" />}
+        </span>
+        <span className="flex items-center gap-1.5 truncate text-[11.5px] text-[#8A8F98]">{meta}</span>
+      </div>
+    </div>
+  );
+}

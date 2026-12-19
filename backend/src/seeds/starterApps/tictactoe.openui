@@ -1,0 +1,25 @@
+root = Stack([page])
+$b = ["", "", "", "", "", "", "", "", ""]
+$you = 0
+$ai = 0
+$draws = 0
+$scored = 0
+$arm = 0
+$hist = []
+lines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+names = ["top left", "top middle", "top right", "middle left", "centre", "middle right", "bottom left", "bottom middle", "bottom right"]
+filled = @Len(@Join($b, ""))
+winner = @Filled($b, lines, "")
+over = winner != "" || filled == 9
+mine = over == false && filled % 2 == 0
+wonCells = winner == "" ? "" : @Join(@Each(lines, "l", (@At($b, @At(l, 0)) == winner && @At($b, @At(l, 1)) == winner && @At($b, @At(l, 2)) == winner) ? "" + @At(l, 0) + @At(l, 1) + @At(l, 2) : ""), "")
+ask = "I have placed my X. You play O: put one O on an empty position of $b with a single put, choosing the strongest move (win if you can, otherwise block my line). Change nothing else."
+tally = Every(0.3, Action([@Set($you, $you + (winner == "X" ? 1 : 0)), @Set($ai, $ai + (winner == "O" ? 1 : 0)), @Set($draws, $draws + (winner == "" ? 1 : 0)), @Set($scored, 1)]), over && $scored == 0, true)
+page = Box([deck, tally], "w-full flex justify-center @container")
+deck = Box([top, score, status, board, tools], "w-full max-w-[420px] flex flex-col gap-3", null, "", "stage")
+top = Box([Box([Icon("grid-3x3", "w-6 h-6"), Txt("Tic Tac Toe", "font-display font-bold text-h4 uppercase")], "flex items-center gap-2 p-0"), Box([Box([], "w-2.5 h-2.5 rounded-circle p-0 " + (over ? "bg-rose" : (mine ? "bg-lime" : "bg-gold"))), Txt(over ? "Round over" : (mine ? "Your turn" : "AI's turn"), "font-display font-bold text-sub-5 uppercase text-gold")], "flex items-center gap-2 px-3 py-1.5 rounded-pill", null, "", "well")], "flex items-center justify-between gap-2", null, "", "bar")
+score = Box([Box([Box([Icon("x", "w-4 h-4 text-aqua stroke-[4]"), Txt("You", "font-display font-bold text-sub-6 uppercase text-surface-content-muted")], "flex items-center gap-1 p-0"), Txt($you, "font-display font-bold text-h3 text-gold leading-none")], "flex flex-col items-center gap-1", null, "", "well"), Box([Txt("Draws", "font-display font-bold text-sub-6 uppercase text-surface-content-muted"), Txt($draws, "font-display font-bold text-h3 leading-none")], "flex flex-col items-center gap-1", null, "", "well"), Box([Box([Icon("circle", "w-4 h-4 text-gold stroke-[4]"), Txt("AI", "font-display font-bold text-sub-6 uppercase text-surface-content-muted")], "flex items-center gap-1 p-0"), Txt($ai, "font-display font-bold text-h3 text-gold leading-none")], "flex flex-col items-center gap-1", null, "", "well")], "grid grid-cols-3 gap-3")
+headline = winner == "X" ? "You win this round!" : (winner == "O" ? "The AI wins this round." : (over ? "A draw. Nobody wins." : (mine ? (filled == 0 ? "You are X. Tap a square to start." : "Your turn. Tap an empty square.") : "The AI is placing its O.")))
+status = Box([Txt(headline, "flex-1 font-bold text-body-4 " + (winner == "X" ? "text-lime" : (over ? "text-gold" : ""))), over ? Box([Txt("Play again")], "shrink-0", Action([@Set($b, ["", "", "", "", "", "", "", "", ""]), @Set($hist, []), @Set($scored, 0), @Set($arm, 0)]), "", "gold") : Box([], "hidden")], "flex items-center gap-3 min-h-[62px]", null, "", "well")
+board = Box([@Each(@Range(9), "i", Box([@At($b, i) == "X" ? Icon("x", "w-[62%] h-[62%] text-aqua stroke-[3.5]") : (@At($b, i) == "O" ? Icon("circle", "w-[56%] h-[56%] text-gold stroke-[3.5]") : Box([], "hidden"))], "aspect-square", (mine && @At($b, i) == "") ? ((filled == 8 || @Filled(@Put($b, i, "X"), lines, "") == "X") ? Action([@Set($hist, @Add($hist, $b)), @Set($b, @Put($b, i, "X")), @Set($arm, 0)]) : {first: Action([@Set($hist, @Add($hist, $b)), @Set($b, @Put($b, i, "X")), @Set($arm, 0)]), prompt: ask, say: "X on the " + @At(names, i) + " square"}) : Action([]), "", "tile", @Has(wonCells, "" + i)))], "grid grid-cols-3 gap-3", null, "", "panel")
+tools = Box([Box([Icon("undo-2", "w-5 h-5"), Txt("Undo")], "flex-1 " + ((over || @Len($hist) == 0) ? "opacity-50" : ""), (over || @Len($hist) == 0) ? Action([]) : Action([@Set($b, @At($hist, @Len($hist) - 1)), @Set($hist, @Drop($hist, @Len($hist) - 1)), @Set($arm, 0)]), "", "slate"), Box([Icon("rotate-ccw", "w-5 h-5"), Txt($arm == 1 ? "Sure?" : "Reset")], "flex-1", $arm == 1 ? Action([@Reset($b, $you, $ai, $draws, $scored, $arm, $hist)]) : Action([@Set($arm, 1)]), "", "slate")], "flex gap-3")

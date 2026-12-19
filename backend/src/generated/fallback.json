@@ -1,0 +1,104 @@
+{
+  "id": "fallback",
+  "slug": "fallback",
+  "name": "Default",
+  "isSystem": true,
+  "version": "1.0.0",
+  "description": "Neutral light fallback.",
+  "notes": "",
+  "fontLinks": [],
+  "tokens": {
+    "fonts": {
+      "body": "system-ui, sans-serif",
+      "sans": "system-ui, sans-serif",
+      "display": "system-ui, sans-serif"
+    },
+    "colors": {
+      "base-black": "17 17 19",
+      "base-white": "255 255 255",
+      "base-neutral": "101 99 97",
+      "surface-base": "255 255 255",
+      "surface-elevated": "255 255 255",
+      "surface-overlay": "246 246 247",
+      "surface-high": "236 236 238",
+      "surface-subtle": "243 243 244",
+      "surface-content": "17 17 19",
+      "surface-content-muted": "101 99 97",
+      "border-default": "17 17 19 / 0.08",
+      "border-inverse": "17 17 19 / 0.12",
+      "brand-primary": "17 17 19",
+      "brand-secondary": "45 49 56",
+      "status-success": "68 181 143",
+      "status-error": "199 101 104",
+      "status-warning": "222 170 60",
+      "status-info": "69 123 209"
+    },
+    "radius": {
+      "none": "0",
+      "xs": "4px",
+      "sm": "6px",
+      "md": "10px",
+      "lg": "14px",
+      "xl": "22px",
+      "2xl": "28px",
+      "pill": "999px",
+      "circle": "50%"
+    },
+    "shadows": {
+      "none": "none",
+      "sm": "0 1px 2px 0 rgb(24 28 48 / 0.06)",
+      "md": "0 6px 16px -6px rgb(24 28 48 / 0.16)"
+    },
+    "spacing": {},
+    "fontSize": {
+      "h1": "34px",
+      "h2": "26px",
+      "h3": "22px",
+      "h4": "18px",
+      "h5": "16px",
+      "h6": "14px",
+      "sub-1": "18px",
+      "sub-2": "16px",
+      "sub-3": "15px",
+      "sub-4": "14px",
+      "sub-5": "13px",
+      "sub-6": "12px",
+      "sub-7": "11px",
+      "body-1": "18px",
+      "body-2": "16px",
+      "body-3": "15px",
+      "body-4": "14px",
+      "body-5": "13px",
+      "body-6": "12px",
+      "body-7": "11px"
+    },
+    "fontWeight": {
+      "regular": "400",
+      "medium": "500",
+      "semibold": "600",
+      "bold": "700",
+      "black": "800"
+    },
+    "borderWeight": {},
+    "gradients": {},
+    "backgroundImages": {},
+    "icons": {},
+    "roles": {
+      "cardWidth": "600px",
+      "layout": "wide",
+      "displayItalic": false,
+      "semantic": {
+        "ink": "surface-content",
+        "inkMuted": "surface-content-muted",
+        "onInk": "base-white",
+        "surface": "surface-base",
+        "surfaceAlt": "surface-subtle",
+        "line": "border-default",
+        "accent": "brand-secondary",
+        "radius": "lg",
+        "fontDisplay": "display"
+      }
+    }
+  },
+  "teamColors": {}
+}

@@ -1,0 +1,55 @@
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "gen:openui": "node scripts/gen-openui-spec.mjs"
+  },
+  "dependencies": {
+    "@glideapps/glide-data-grid": "^6.0.4-alpha24",
+    "@openuidev/react-lang": "^1.3.0",
+    "@tailwindcss/browser": "4.3.3",
+    "chess.js": "1.4.0",
+    "elkjs": "0.12.2",
+    "katex": "0.19.1",
+    "leaflet": "1.9.4",
+    "lodash": "^4.18.1",
+    "lucide-react": "^1.89.0",
+    "marked": "^16.4.2",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-icons": "^5.7.0",
+    "react-responsive-carousel": "^3.2.23",
+    "recharts": "^3.11.3",
+    "roughjs": "4.6.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/leaflet": "1.9.23",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "@linaria/react": {
+      "minimatch": "11.0.12"
+    },
+    "@wyw-in-js/shared": {
+      "minimatch": "11.0.12"
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #111113;
+  --border-hairline: #ebecee;
+  --surface-stone: #f6f7f8;
+  --surface-cool: #e5e7eb;
+  --pastel-sky: #eaf4ff;
+  --pastel-mint: #e8f8ee;
+  --pastel-pink: #fdf0f7;
+  --pastel-yellow: #fefbe8;
+  --pastel-peach: #fff4eb;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--f-sans, var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+}
+
+/*
+ * Design-system token utilities.
+ *
+ * Generated components are written with token class names (bg-surface-subtle,
+ * text-h3, font-ciron, rounded-pill). Each one reads a CSS variable that the
+ * renderer sets per message from that message's design-system snapshot, so the
+ * same class is exact for every design system. Radii and the sans font fall
+ * back to the app's own values outside a rendered message.
+ */
+@theme inline {
+  --color-base-black: var(--c-base-black);
+  --color-base-white: var(--c-base-white);
+  --color-status-info: var(--c-status-info);
+  --color-base-neutral: var(--c-base-neutral);
+  --color-status-error: var(--c-status-error);
+  --color-surface-base: var(--c-surface-base);
+  --color-surface-high: var(--c-surface-high);
+  --color-border-strong: var(--c-border-strong);
+  --color-border-subtle: var(--c-border-subtle);
+  --color-brand-primary: var(--c-brand-primary);
+  --color-overlay-black: var(--c-overlay-black);
+  --color-overlay-error: var(--c-overlay-error);
+  --color-overlay-white: var(--c-overlay-white);
+  --color-border-default: var(--c-border-default);
+  --color-border-inverse: var(--c-border-inverse);
+  --color-border-primary: var(--c-border-primary);
+  --color-status-success: var(--c-status-success);
+  --color-status-warning: var(--c-status-warning);
+  --color-surface-subtle: var(--c-surface-subtle);
+  --color-brand-secondary: var(--c-brand-secondary);
+  --color-overlay-primary: var(--c-overlay-primary);
+  --color-overlay-success: var(--c-overlay-success);
+  --color-surface-content: var(--c-surface-content);
+  --color-surface-overlay: var(--c-surface-overlay);
+  --color-base-black-focus: var(--c-base-black-focus);
+  --color-base-white-focus: var(--c-base-white-focus);
+  --color-border-secondary: var(--c-border-secondary);
+  --color-brand-primary-50: var(--c-brand-primary-50);
+  --color-surface-elevated: var(--c-surface-elevated);
+  --color-brand-primary-100: var(--c-brand-primary-100);
+  --color-brand-primary-200: var(--c-brand-primary-200);
+  --color-brand-primary-300: var(--c-brand-primary-300);
+  --color-overlay-secondary: var(--c-overlay-secondary);
+  --color-base-neutral-focus: var(--c-base-neutral-focus);
+  --color-brand-secondary-50: var(--c-brand-secondary-50);
+  --color-brand-secondary-200: var(--c-brand-secondary-200);
+  --color-brand-secondary-300: var(--c-brand-secondary-300);
+  --color-base-neutral-content: var(--c-base-neutral-content);
+  --color-overlay-black-strong: var(--c-overlay-black-strong);
+  --color-overlay-white-strong: var(--c-overlay-white-strong);
+  --color-surface-content-muted: var(--c-surface-content-muted);
+  --color-base-neutral-content-2: var(--c-base-neutral-content-2);
+  --text-h1: var(--fs-h1);
+  --text-h2: var(--fs-h2);
+  --text-h3: var(--fs-h3);
+  --text-h4: var(--fs-h4);
+  --text-h5: var(--fs-h5);
+  --text-h6: var(--fs-h6);
+  --text-sub-1: var(--fs-sub-1);
+  --text-sub-2: var(--fs-sub-2);
+  --text-sub-3: var(--fs-sub-3);
+  --text-sub-4: var(--fs-sub-4);
+  --text-sub-5: var(--fs-sub-5);
+  --text-sub-6: var(--fs-sub-6);
+  --text-sub-7: var(--fs-sub-7);
+  --text-body-1: var(--fs-body-1);
+  --text-body-2: var(--fs-body-2);
+  --text-body-3: var(--fs-body-3);
+  --text-body-4: var(--fs-body-4);
+  --text-body-5: var(--fs-body-5);
+  --text-body-6: var(--fs-body-6);
+  --text-body-7: var(--fs-body-7);
+  --font-ciron: var(--f-ciron, var(--f-display));
+  --font-display: var(--f-display);
+  --font-weight-regular: var(--fw-regular, 400);
+  --font-weight-semibold: var(--fw-semibold, 600);
+  --font-weight-bold: var(--fw-bold, 700);
+  --font-weight-black: var(--fw-black, 900);
+  --radius-xs: var(--r-xs, 0.125rem);
+  --radius-sm: var(--r-sm, 0.25rem);
+  --radius-md: var(--r-md, 0.375rem);
+  --radius-lg: var(--r-lg, 0.5rem);
+  --radius-xl: var(--r-xl, 0.75rem);
+  --radius-2xl: var(--r-2xl, 1rem);
+  --radius-pill: var(--r-pill, 999px);
+  --radius-circle: var(--r-circle, 50%);
+}
+
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Clean floating ambient lift across all Twinkle-themed cards */
+.tw-white-card,
+.tw-stone-card,
+.tw-cool-card,
+.tw-sky-card,
+.tw-mint-card,
+.tw-pink-card,
+.tw-yellow-card,
+.tw-peach-card {
+  box-shadow:
+    0 2px 6px rgba(17, 17, 19, 0.055),
+    0 12px 28px -8px rgba(17, 17, 19, 0.1);
+}
+
+/* Twinkle.ai crisp floating white card */
+.tw-white-card {
+  background: #ffffff;
+  border: 1px solid #ebecee;
+}
+
+/* Twinkle.ai soft neutral stone card (80% / 2-4x / 40% style) */
+.tw-stone-card {
+  background: #f6f7f8;
+  border: 1px solid #eceef1;
+}
+
+/* Twinkle.ai cool gray stat card (40.7% Engagement style) */
+.tw-cool-card {
+  background: #e6e8ec;
+  border: 1px solid #dde0e5;
+}
+
+/* Twinkle.ai pastel cards */
+.tw-sky-card {
+  background: #eaf4ff;
+  border: 1px solid #d8ebff;
+}
+
+.tw-mint-card {
+  background: #e8f8ee;
+  border: 1px solid #d1f1dd;
+}
+
+.tw-pink-card {
+  background: #fdf0f7;
+  border: 1px solid #f9dceb;
+}
+
+.tw-yellow-card {
+  background: #fefbe8;
+  border: 1px solid #fdf0b4;
+}
+
+.tw-peach-card {
+  background: #fff4eb;
+  border: 1px solid #ffe3cc;
+}
+
+@keyframes neon-border-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-neon-border {
+  animation: neon-border-spin 3s linear infinite;
+}
+
+@keyframes caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+/* "Thinking" dots: one, two, three, one after another */
+@keyframes dot-step {
+  0%, 100% { opacity: 0.18; }
+  30% { opacity: 1; }
+  60% { opacity: 0.18; }
+}
+.thinking-dot {
+  animation: dot-step 1.2s infinite;
+}
+.thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+.thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* The live board panel slides in from the side */
+@keyframes panel-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.animate-panel-in {
+  animation: panel-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Pages that replace the chat (Files, Folders) fade up */
+@keyframes page-in {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-page-in {
+  animation: page-in 0.2s ease-out;
+}
+
+/* Chat top bar: solid white at the very top, fading to nothing, with a blur that fades the same way */
+.chat-header-fade {
+  background: linear-gradient(to bottom, #ffffff 0%, rgba(255, 255, 255, 0.88) 38%, rgba(255, 255, 255, 0) 100%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+}
+
+/* Accordions open and close by sliding */
+.slide-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.slide-fold[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.slide-fold > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.animate-caret {
+  animation: caret-blink 1.1s infinite;
+}
+
+/* Subtle matte paper grain */
+.matte-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* Map kit: greyscale tiles so the map follows any design system. */
+.forma-map-tiles { filter: grayscale(1) contrast(1.08) brightness(0.99); }
+
+/* The row of attached files in the message box: scrolls sideways, with a thin bar that shows only when needed. */
+.attach-row {
+  scrollbar-width: thin;
+  scrollbar-color: #d5d9e0 transparent;
+  scroll-snap-type: x proximity;
+}
+.attach-row > * {
+  scroll-snap-align: start;
+}
+.attach-row::-webkit-scrollbar {
+  height: 6px;
+}
+.attach-row::-webkit-scrollbar-thumb {
+  background: #d5d9e0;
+  border-radius: 999px;
+}
+.attach-row::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Starter cards on the empty chat rise in one after another. */
+@keyframes starter-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.starter-card {
+  animation: starter-in 0.32s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .starter-card { animation: none; }
+}
