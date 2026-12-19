@@ -201,13 +201,15 @@ export function LoginScreen() {
     : null;
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        setOffsets(JSON.parse(saved));
+    if (!DRAG_LOCKED) {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          setOffsets(JSON.parse(saved));
+        }
+      } catch {
+        // ignore storage errors
       }
-    } catch {
-      // ignore storage errors
     }
 
     const mqXl = window.matchMedia("(min-width: 1280px)");
@@ -284,7 +286,7 @@ export function LoginScreen() {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden bg-white text-[#111113] xl:h-screen xl:overflow-hidden">
+    <div className="relative flex min-h-screen w-full flex-col gap-10 overflow-x-hidden bg-white text-[#111113] sm:gap-12">
       {/* Soft matte background: a few faint, separate pastel washes + paper grain */}
       <div
         aria-hidden="true"
@@ -332,10 +334,7 @@ export function LoginScreen() {
         </button>
       )}
 
-      {/* =====================================================================
-          HERO / CONTINUE WITH GOOGLE SECTION (KEPT AS-IS)
-      ====================================================================== */}
-      <main className="relative z-20 mx-auto flex w-full max-w-[780px] shrink-0 flex-col items-center justify-center px-4 pt-[52px] pb-8 text-center sm:px-6 sm:pt-[60px] sm:pb-10 xl:pt-[48px] xl:pb-2 xl:max-[1500px]:-translate-y-[46px] min-[1501px]:translate-y-[64px]">
+      <main className="relative z-20 mx-auto flex w-full max-w-[780px] shrink-0 flex-col items-center justify-center px-4 pt-[52px] text-center sm:px-6 sm:pt-[60px] xl:pt-[clamp(32px,5svh,72px)]">
         <FormaLogoBadge size="md" />
 
         <h1 className="mt-4 text-[30px] leading-[1.14] font-medium tracking-[-0.035em] text-[#111113] sm:text-[42px] lg:text-[52px] lg:leading-[1.08]">
@@ -385,7 +384,7 @@ export function LoginScreen() {
       ====================================================================== */}
       <section
         aria-label={`Draggable ${APP_NAME} interactive UI showcase`}
-        className="relative z-10 mx-auto w-full max-w-[1520px] shrink-0 columns-1 gap-3.5 px-4 pt-12 pb-12 sm:columns-2 sm:px-5 lg:columns-3 xl:columns-auto xl:flex xl:flex-col xl:gap-3 xl:pt-11 xl:pb-6 xl:max-[1500px]:-translate-y-[100px]"
+        className="relative z-10 mx-auto w-full max-w-[1520px] shrink-0 columns-1 gap-3.5 px-4 pb-12 sm:columns-2 sm:px-5 lg:columns-3 xl:columns-auto xl:flex xl:flex-col xl:gap-3 xl:pb-6"
       >
         {/* ======================== ROW 1 (5 Cards) ======================== */}
         <div className="contents xl:flex xl:items-start xl:justify-center xl:gap-3.5">
