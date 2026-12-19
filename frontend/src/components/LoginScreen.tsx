@@ -338,9 +338,9 @@ export function LoginScreen() {
         <FormaLogoBadge size="md" />
 
         <h1 className="mt-4 text-[clamp(23px,7.4vw,30px)] leading-[1.14] font-medium tracking-[-0.035em] text-[#111113] sm:text-[42px] lg:text-[52px] lg:leading-[1.08]">
-          Ask anything.
+          Describe what you need.
           <br />
-          Get answers you can use.
+          Let {APP_NAME} build it.
         </h1>
 
         <p className="mt-3 max-w-[490px] text-balance text-[12.5px] leading-[1.6] font-normal text-[#6E727A] sm:text-[13.5px]">
