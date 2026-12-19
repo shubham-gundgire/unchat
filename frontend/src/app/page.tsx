@@ -3,8 +3,10 @@ import { LoginScreen } from "@/components/LoginScreen";
 
 export default function Home() {
   return (
-    <Suspense fallback={<main className="min-h-screen bg-white" />}>
-      <LoginScreen />
-    </Suspense>
+    <div className="fixed inset-0 h-dvh touch-pinch-zoom overflow-clip overscroll-none bg-white">
+      <Suspense fallback={null}>
+        <LoginScreen />
+      </Suspense>
+    </div>
   );
 }
