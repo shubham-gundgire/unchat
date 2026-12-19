@@ -55,6 +55,18 @@ function catalogQuery(query) {
     .replace(/\s+/g, ' ').trim();
 }
 
+// Some regional feeds ignore their market parameter. Never present an
+// explicitly foreign currency as a local quote, even in a temporary preview.
+function marketOffers(query, rows, country) {
+  const offers = relevantOffers(query, rows);
+  const mismatches = {
+    in: /[$£€]|\b(?:USD|GBP|EUR|AUD|CAD)\b/i,
+    gb: /[$₹€]|\b(?:USD|INR|EUR|AUD|CAD)\b/i,
+    us: /[₹£€]|\b(?:INR|GBP|EUR|AUD|CAD)\b|(?:CA|A)\$/i,
+  };
+  return mismatches[country] ? offers.filter(item => !mismatches[country].test(item.price || '')) : offers;
+}
+
 // Each explicit continuation spends at most one read. The client can only
 // supply bounded positions, never a URL, endpoint, or provider request.
 async function nextOffers(service, cursor, query, country, userId) {
@@ -74,7 +86,7 @@ async function nextOffers(service, cursor, query, country, userId) {
   }
   if (amazonPage && start) next.amazonPage = amazonPage;
   else if (amazonPage && result.more && amazonPage < 50) next.amazonPage = amazonPage + 1;
-  return { items: relevantOffers(query, result.items), checkedAt: result.checkedAt,
+  return { items: marketOffers(query, result.items, country), checkedAt: result.checkedAt,
     via: start ? result.via : 'Monid · Amazon', nextBatch: Object.keys(next).length ? next : null };
 }
 
@@ -86,7 +98,7 @@ async function shoppingSearch(service, args, userId, preview = () => {}) {
   if (args.nextBatch != null) return nextOffers(service, args.nextBatch, query, country, userId);
   let offersShown = false;
   const show = result => {
-    const items = relevantOffers(query, result.items);
+    const items = marketOffers(query, result.items, country);
     if (items.length) {
       offersShown = true;
       preview({ type: 'offers', query, via: result.via, items: items.slice(0, 4) });

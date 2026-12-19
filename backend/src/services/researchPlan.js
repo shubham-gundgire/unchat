@@ -4,10 +4,16 @@ const { colours, sizes } = require('./offerMatch');
 function planTool() {
   return {
     name: 'research_plan',
-    description: 'Run 2–4 independent requested outcomes in parallel. Each task takes the same fields as research, including optional country, picture and outing.',
+    description: 'Run 2–4 independent searches in parallel. Use research fields, including each task’s two-letter country.',
     input_schema: {
       type: 'object', additionalProperties: false, required: ['tasks'],
-      properties: { tasks: { type: 'array', minItems: 2, maxItems: 4, items: { type: 'object', required: ['kind', 'query'], properties: { kind: { type: 'string' }, query: { type: 'string' } } } } },
+      properties: { tasks: { type: 'array', minItems: 2, maxItems: 4, items: {
+        type: 'object', additionalProperties: false, required: ['kind', 'query'], properties: {
+          kind: { type: 'string' }, query: { type: 'string', maxLength: 300 },
+          country: { type: 'string' },
+          picture: { type: 'integer', minimum: 1 }, outing: { type: 'object' },
+        },
+      } } },
     },
   };
 }

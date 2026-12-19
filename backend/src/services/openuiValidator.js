@@ -456,6 +456,12 @@ function validateOpenUi(code, designSystem) {
     const APP_TOOL_NAMES = [...SERVER_TOOLS, ...BROWSER_TOOL_NAMES];
     for (const q of result.queryStatements || []) {
       const tool = literal(q.toolAST);
+      if (tool === 'query_csv_sql') {
+        const sql = literal(q.argsAST)?.sql;
+        if (typeof sql !== 'string' || !sql.trim() || /['"]\$?\{\w+\}['"]/.test(sql)) {
+          errors.push(`${q.statementId}: SQL is static. Use one literal SELECT grouped by the filter column, then @Filter(${q.statementId}.rows, "column", "==", $selection) in the interface. Do not concatenate variables or embed placeholders. Update every dependent reference.`);
+        }
+      }
       if (APP_TOOL_NAMES.includes(tool)) {
         errors.push(`${q.statementId}: Query("${tool}") would run every time the screen is drawn. Declare it as Mutation("${tool}", {...}) and run it from a press with @Run(${q.statementId}).`);
       }

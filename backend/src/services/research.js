@@ -418,6 +418,11 @@ function researchTurn(board, userId, service = research, { pictures = [], emit =
   // verdicts and reference. A refresh begins a new turn with an empty cache.
   const cache = new Map();
   function lookup(args) {
+    // Preserve an explicit market even when the model drops it in a batch.
+    if (args?.kind === 'shopping' && !args.country && /₹|\b(?:India|INR)\b/i.test(request)
+        && !/\b(?:US|USA|UK|UAE|Canada|Australia|USD|GBP|EUR)\b|[$£€]/.test(request)) {
+      args = { ...args, country: 'in' };
+    }
     // Catalogue searches are case insensitive. Keep punctuation, variants,
     // market and photo number distinct. Never reuse a different user's turn.
     const key = (args?.kind === 'shopping' || catalogs.has(args?.kind)) && typeof args.query === 'string'

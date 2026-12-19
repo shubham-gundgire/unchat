@@ -17,6 +17,7 @@ const { querySessionCsvs, BOUND_MAX_ROWS } = require('./duckdb');
 const { findDocument, materialFor } = require('./documents');
 const { searchDocumentChunks } = require('./embeddings');
 const { extractQueries } = require('./openuiValidator');
+const { normalizeDashboardFilters } = require('./dashboardFilters');
 const { selectKits, kitsBlock } = require('./kits');
 
 const SECTION_MAX_TOKENS = Number(process.env.SECTION_MAX_TOKENS) || 7000;
@@ -34,7 +35,7 @@ const CREATE_ARTIFACT_TOOL = {
   // The input is acted on while it is still being written (see startArtifact).
   eager_input_streaming: true,
   description:
-    'Open a full page in the side panel beside the chat and write it there, instead of answering inside the chat. Use it ONLY when the person asks for a page by name (a document, a report, a write-up, a presentation, a deck, slides, a dashboard, a page, something to share or keep), or asks for a whole attached file to be summarised, restyled or turned into something. Everything else is answered inside the chat with an interface there, however rich. When unsure, answer in the chat. kind "document" is a page to read. kind "presentation" is a deck: one section is one slide. kind "dashboard" is a live board over the tables, where every figure, chart and list is bound to a query that runs again each time the page is opened, by its owner or by anyone with its link. You write only the outline: each section is then written at the same time by its own writer, who sees your brief for that section, the whole outline, the description of every table, and the stretch of a document you point it at with `source`. Three ways to feed a writer, by where the content comes from. (1) From an attached document: you do not need to read the document yourself first. Plan the outline from its map in the session context, and give each section the `source` range it is written from; its writer reads that range in full, with the pictures on it. Give `source` whenever the content of a section comes from a document, even if you have read it: without it the writer sees neither the document nor its pictures. Together the ranges cover every part the page is meant to carry, so nothing the person would look for is dropped; a range longer than about 25 pages is split over more sections. The brief then says what to make of that stretch, not what it contains. (2) From the tables: the brief names the tables, the columns and the measures (what is counted, summed or compared, grouped and filtered by what, over which period). One section holds one subject with several figures and charts, so a board of twenty or thirty components is six to ten sections. Define each measure once and repeat that definition word for word in every brief that uses it (which rows count and which are left out), so two sections never show different values for the same thing. (3) From what you looked up this turn: the brief carries every fact, figure, name, address, picture address and link the section needs, copied exactly. Every brief also says how the section differs from its neighbours. Use as many sections as the content needs, from 3 to 16; the first one opens the page. Give the fields in the order listed: kind, title, subtitle, outline, then sections; the writer of a section starts the moment its brief is complete. After this tool returns, the page is finished.',
+    'Open a full page in the side panel beside the chat and write it there, instead of answering inside the chat. Use it ONLY when the person asks for a page by name (a document, a report, a write-up, a presentation, a deck, slides, a dashboard, a page, something to share or keep), or asks for a whole attached file to be summarised, restyled or turned into something. For an interactive app or a set of live research results use open_board. Keep small answers in chat. kind "document" is a page to read. kind "presentation" is a deck: one section is one slide. kind "dashboard" is a live board over the tables, where every figure, chart and list is bound to a query that runs again each time the page is opened, by its owner or by anyone with its link. You write only the outline: each section is then written at the same time by its own writer, who sees your brief for that section, the whole outline, the description of every table, and the stretch of a document you point it at with `source`. Three ways to feed a writer, by where the content comes from. (1) From an attached document: you do not need to read the document yourself first. Plan the outline from its map in the session context, and give each section the `source` range it is written from; its writer reads that range in full, with the pictures on it. Give `source` whenever the content of a section comes from a document, even if you have read it: without it the writer sees neither the document nor its pictures. Together the ranges cover every part the page is meant to carry, so nothing the person would look for is dropped; a range longer than about 25 pages is split over more sections. The brief then says what to make of that stretch, not what it contains. (2) From the tables: the brief names the tables, the columns and the measures (what is counted, summed or compared, grouped and filtered by what, over which period). One section holds one subject with several figures and charts, so a board of twenty or thirty components is six to ten sections. Define each measure once and repeat that definition word for word in every brief that uses it (which rows count and which are left out), so two sections never show different values for the same thing. (3) From what you looked up this turn: the brief carries every fact, figure, name, address, picture address and link the section needs, copied exactly. Every brief also says how the section differs from its neighbours. Use as many sections as the content needs, from 3 to 16; the first one opens the page. Give the fields in the order listed: kind, title, subtitle, outline, then sections; the writer of a section starts the moment its brief is complete. After this tool returns, the page is finished.',
   input_schema: {
     type: 'object',
     properties: {
@@ -174,7 +175,7 @@ function inventedCurrency(text, tablesText) {
   return [...found].filter((sym) => !String(tablesText || '').includes(sym));
 }
 
-function createQueryRunner({ csvSources, emit, artifactId, tablesText, strictUnits = false }) {
+function createQueryRunner({ csvSources, emit, artifactId, tablesText, dashboard = false }) {
   const runs = new Map();
   const run = (sql) => {
     if (!runs.has(sql)) {
@@ -205,7 +206,11 @@ function createQueryRunner({ csvSources, emit, artifactId, tablesText, strictUni
     },
     async settle(code) {
       const problems = [];
-      for (const q of extractQueries(code)) {
+      const queries = extractQueries(code);
+      if (dashboard && csvSources.length && !queries.length) {
+        problems.push('A live dashboard section needs a Query("query_csv_sql", {sql: "..."}) bound to the displayed data. Replace static measures with references to the query result.');
+      }
+      for (const q of queries) {
         const sql = sqlOf(q);
         if (q.tool !== 'query_csv_sql') problems.push(`${q.id}: Query("${q.tool}") is not available. Only query_csv_sql can be bound.`);
         else if (!sql) problems.push(`${q.id}: the Query needs a literal {sql: "..."} argument.`);
@@ -216,7 +221,7 @@ function createQueryRunner({ csvSources, emit, artifactId, tablesText, strictUni
         }
       }
       // On a board over the tables every unit must come from the tables.
-      if (strictUnits && csvSources.length > 0) {
+      if (dashboard && csvSources.length > 0) {
         const invented = inventedCurrency(code, tablesText);
         if (invented.length > 0) {
           problems.push(`The currency sign ${invented.join(' ')} is not stated anywhere in the tables, so it is a guess. Show these figures as plain numbers, with no currency sign in the SQL or in the text.`);
@@ -224,9 +229,11 @@ function createQueryRunner({ csvSources, emit, artifactId, tablesText, strictUni
       }
       return problems;
     },
-    async results() {
+    async results(code) {
+      const used = code && new Set(extractQueries(code).map(sqlOf));
       const out = {};
       for (const [sql, pending] of runs) {
+        if (used && !used.has(sql)) continue;
         const outcome = await pending;
         if (outcome.ok) out[sql] = outcome.result;
       }
@@ -270,7 +277,7 @@ async function writeSection({ ctx, plan, index, artifactId, queries, emit, userT
         }),
       ]);
   const material = extraMaterial || [fromSource, matching].filter(Boolean).join('\n\n');
-  const kits = kitsBlock(selectKits(`${plan.title} ${section.heading} ${section.brief} ${userTurn || ''}`, []));
+  const kits = kitsBlock(selectKits(`${ctx.userMessage || ''} ${plan.title} ${section.heading} ${section.brief} ${userTurn || ''}`, []));
   const system = [
     ...ctx.prefix,
     {
@@ -381,6 +388,17 @@ async function writeSection({ ctx, plan, index, artifactId, queries, emit, userT
     emit({ type: 'artifact_section', artifactId, section: done });
     return done;
   }
+  // Do not save a failed binding as a live chart with plausible but empty values.
+  if (errors.length && plan.kind === 'dashboard' && ctx.csvSources.length &&
+      ((await queries.settle(code)).length || errors.some(e => e.includes('SQL is static')))) {
+    const failed = { ...section, code: '', status: 'error', error: 'This section could not connect to the table. Retry the section.' };
+    emit({ type: 'artifact_section', artifactId, section: failed });
+    return failed;
+  }
+  if (plan.kind === 'dashboard' && code.includes('@Filter(')) {
+    const normalized = normalizeDashboardFilters(code, await queries.results(code));
+    if (normalized !== code && ctx.check(normalized, ctx.designSystem).ok) code = normalized;
+  }
   if (errors.length > 0) console.warn(`[artifact] section "${section.heading}" unresolved: ${errors.join(' | ')}`);
   const done = { ...section, code, status: 'ready', ms: Date.now() - started };
   emit({ type: 'artifact_section', artifactId, section: done });
@@ -464,7 +482,7 @@ function startArtifact({ ctx, sessionId, emit }) {
         ]
       )
       .then(({ rows }) => {
-        queries = createQueryRunner({ csvSources: ctx.csvSources, emit, artifactId: rows[0].id, tablesText: ctx.tablesText, strictUnits: plan.kind === 'dashboard' });
+        queries = createQueryRunner({ csvSources: ctx.csvSources, emit, artifactId: rows[0].id, tablesText: ctx.tablesText, dashboard: plan.kind === 'dashboard' });
         writing.add(rows[0].id);
         emit({ type: 'artifact_start', artifact: publicShape(rows[0]) });
         return rows[0];
@@ -544,7 +562,7 @@ async function resumeArtifact({ ctx, artifact, emit }) {
   for (const i of missing) sections[i] = { ...sections[i], status: 'pending', error: undefined };
   emit({ type: 'artifact_sections', artifactId: artifact.id, sections, keep: true });
   const plan = { kind: artifact.kind, title: artifact.title, subtitle: artifact.subtitle, sections };
-  const queries = createQueryRunner({ csvSources: ctx.csvSources, emit, artifactId: artifact.id, tablesText: ctx.tablesText, strictUnits: artifact.kind === 'dashboard' });
+  const queries = createQueryRunner({ csvSources: ctx.csvSources, emit, artifactId: artifact.id, tablesText: ctx.tablesText, dashboard: artifact.kind === 'dashboard' });
   const written = await Promise.all(missing.map((index) => writeSection({ ctx, plan, index, artifactId: artifact.id, queries, emit })));
   missing.forEach((index, n) => {
     sections[index] = { ...sections[index], ...written[n] };
@@ -593,7 +611,7 @@ async function reviseArtifact({ ctx, artifact, sectionId, afterId, instruction, 
   }
 
   const plan = { kind: artifact.kind, title: artifact.title, subtitle: artifact.subtitle, sections };
-  const queries = createQueryRunner({ csvSources: ctx.csvSources, emit, artifactId: artifact.id, tablesText: ctx.tablesText, strictUnits: artifact.kind === 'dashboard' });
+  const queries = createQueryRunner({ csvSources: ctx.csvSources, emit, artifactId: artifact.id, tablesText: ctx.tablesText, dashboard: artifact.kind === 'dashboard' });
   const material = await retrieveMaterial({
     userId: ctx.userId,
     docSourceIds: ctx.docSourceIds,

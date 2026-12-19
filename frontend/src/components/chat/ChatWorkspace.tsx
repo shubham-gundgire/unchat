@@ -82,6 +82,8 @@ export function ChatWorkspace({
   const [apps, setApps] = useState<AppSummary[]>([]);
   const [appsLoading, setAppsLoading] = useState(true);
   const [starters, setStarters] = useState<StarterApp[]>([]);
+  const [starterError, setStarterError] = useState(false);
+  const starterRequest = useRef<Promise<void> | null>(null);
   const [openingStarter, setOpeningStarter] = useState<string | null>(null);
   const [designSystems, setDesignSystems] = useState<DesignSystem[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
@@ -127,14 +129,35 @@ export function ChatWorkspace({
       .finally(() => setAppsLoading(false));
   }, []);
 
+  // The same gallery is available before a user has created their first app.
+  // Coalesce startup and navigation requests, and retry on the next visit.
+  const loadStarters = useCallback(() => {
+    if (starterRequest.current) return;
+    setStarterError(false);
+    starterRequest.current = fetchStarters()
+      .then((items) => {
+        if (!items.length) throw new Error("Empty starter catalog");
+        setStarters(items);
+      })
+      .catch(() => {
+        starterRequest.current = null;
+        setStarterError(true);
+      });
+  }, []);
+
   // The Apps page always shows the apps as they are now (what they remember changes as they are used).
   useEffect(() => {
-    if (view === "apps") refreshApps();
-  }, [view, refreshApps]);
+    if (view === "apps") {
+      refreshApps();
+      loadStarters();
+    }
+  }, [view, refreshApps, loadStarters]);
   useEffect(() => {
     refreshApps();
-    fetchStarters().then(setStarters).catch(() => {});
   }, [refreshApps]);
+  useEffect(() => {
+    loadStarters();
+  }, [loadStarters]);
 
   const refreshFiles = useCallback(() => {
     fetchFiles()
@@ -842,7 +865,7 @@ export function ChatWorkspace({
         )}
 
         {view === "apps" ? (
-          <AppsPage apps={apps} loading={appsLoading} onOpenApp={handleOpenApp} starters={starters} openingStarter={openingStarter} onOpenStarter={handleOpenStarter} />
+          <AppsPage apps={apps} loading={appsLoading} onOpenApp={handleOpenApp} starters={starters} starterError={starterError} onRetryStarters={loadStarters} openingStarter={openingStarter} onOpenStarter={handleOpenStarter} />
         ) : view === "files" ? (
           <FilesPage
             files={files}

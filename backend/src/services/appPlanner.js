@@ -62,6 +62,9 @@ function systemPrompt() {
 /** Whether this request asks for a new app (not a move or a question on one that exists). */
 function wantsPlan({ kitIds, liveBoard, userMessage }) {
   const explicit = /\b(build|create|make|design|develop)\b.{0,80}\b(app|workspace|interactive|calculator|tracker|simulator|planner|editor|game|tool|quiz)\b/i.test(userMessage);
+  // Prior app widgets in history must not turn a report or a question into a new program.
+  if (/\b(dashboard|report|presentation|slides|summari[sz]e|in chat|inline|ask me)\b/i.test(userMessage) &&
+      !/\b(app|game|tracker|calculator|simulator|editor)\b/i.test(userMessage)) return false;
   if (!ENABLED || (!explicit && !kitIds.some((k) => APP_KITS.has(k)))) return false;
   const text = String(userMessage || '');
   if (!explicit && ASKS_FOR_ANSWER.test(text) && !ASKS_TO_USE.test(text)) return false;

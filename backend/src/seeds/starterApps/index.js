@@ -73,13 +73,25 @@ const starters = [{
 
 function loadStarters() { return starters; }
 
-// Only exact, unambiguous requests use this deterministic shortcut. Variants
-// and follow-ups still go through the planner.
+// Match the whole request. Extra rules, data or styling belong to the planner.
+const aliases = new Map([
+  ['drum machine', 'groovebox'], ['drum sequencer', 'groovebox'],
+  ['graphing calc', 'graphing-calc'], ['flash cards', 'flashcards'],
+  ['pomodoro timer', 'focus-timer'], ['bill splitter', 'split-bills'],
+  ['weather app', 'lilac-weather'], ['video search app', 'video-hub'],
+  ['restaurant finder', 'paprika-eats'], ['amazon shopping app', 'lilac-market'],
+  ['tictactoe', 'tic-tac-toe'], ['noughts and crosses', 'tic-tac-toe'],
+]);
+
 function requestedStarter(message) {
-  const text = String(message || '').trim().toLowerCase().replace(/[.!]+$/, '')
-    .replace(/^(?:please )?(?:build|create|open|recreate|launch|make|play|start) (?:me )?(?:the |an? )?/, '')
-    .replace(/ (?:starter )?app$/, '').trim();
-  return starters.find(s => text === s.name.toLowerCase());
+  const text = String(message || '').toLowerCase().replace(/[’]/g, "'").replace(/[\s-]+/g, ' ').trim()
+    .replace(/[?!.]+$/, '').replace(/,? please$/, '')
+    .replace(/^(?:(?:can|could|would) you |can (?:i|we) |let's |i want to |i'd like to )?(?:please )?(?:build|create|open|recreate|launch|make|play|start) (?:me )?(?:the |an? )?(?:game of )?/, '');
+  const game = text.match(/^(chess|tic tac toe|tictactoe|noughts and crosses)(?: game| app)? (?:against|with|vs\.?) (?:the |an? )?(?:ai|agent|assistant|computer|you|me)$/);
+  const name = (game?.[1] || text).replace(/ (?:starter )?app$/, '');
+  const id = aliases.get(text) || aliases.get(name);
+  return starters.find(s => s.id === id || name === s.name.toLowerCase() ||
+    (['chess', 'tic-tac-toe', 'sudoku'].includes(s.id) && name === s.name.toLowerCase() + ' game'));
 }
 
 module.exports = { loadStarters, requestedStarter };

@@ -30,13 +30,13 @@ async function createStarterCopy(client, userId, starter) {
   const section = {id:randomBytes(5).toString('hex'), heading:name, brief:'', code, status:'done', card:true};
   const {rows:[artifact]} = await client.query(
     `INSERT INTO artifacts (user_id, session_id, kind, title, subtitle, sections, theme_id, design_system_snapshot, editable)
-     VALUES ($1, $2, 'document', $3, '', $4::jsonb, $5, $6::jsonb, TRUE) RETURNING id`,
+     VALUES ($1, $2, 'document', $3, '', $4::jsonb, $5, $6::jsonb, FALSE) RETURNING id`,
     [userId, session.id, name, JSON.stringify([section]), theme, JSON.stringify(design)]
   );
   await client.query(
     `INSERT INTO messages (session_id, role, content, theme_id, design_system_snapshot, artifact_id)
      VALUES ($1, 'assistant', $2, $3, $4::jsonb, $5)`,
-    [session.id, `${name} is open on the board. To recreate it in a new chat, ask “Build ${name}”.`, theme, JSON.stringify(design), artifact.id]
+    [session.id, `${name} is open on the board. This is your copy. Ask me to change it whenever you like.`, theme, JSON.stringify(design), artifact.id]
   );
   return { sessionId:session.id, artifactId:artifact.id };
 }

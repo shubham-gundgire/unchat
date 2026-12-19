@@ -128,3 +128,15 @@ test('empty model lookup retries once with the same model and preserves the firs
   assert.equal(r.priceUnavailable,false);
   assert.equal(r.pages.length,1);
 });
+
+test('a local market excludes explicitly foreign prices in previews and later pages', async () => {
+  const service = {search: async input => ({
+    ...input, items: input.kind === 'shopping' ? [item, {...item,id:'foreign',price:'$10'}] : [],
+  })};
+  const previews = [];
+  const result = await shoppingSearch(service,args,'u',p=>previews.push(p));
+  assert.deepEqual(result.items,[item]);
+  assert.deepEqual(previews[0].items,[item]);
+  const more = await shoppingSearch(service,{...args,nextBatch:{start:12}},'u');
+  assert.deepEqual(more.items,[item]);
+});

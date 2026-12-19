@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { LayoutGrid, Link2, Loader2, MessageSquare, Search, Sparkles } from "lucide-react";
+import { Link2, Loader2, MessageSquare, Search, Sparkles } from "lucide-react";
 import type { AppSummary, Artifact, StarterApp } from "@/lib/api";
 import { ArtifactView } from "@/components/artifact/ArtifactView";
 import { formatWhen } from "./FileTypeIcon";
@@ -19,21 +19,26 @@ export function AppsPage({
   apps,
   loading,
   onOpenApp,
-  starters = [],
+  starters,
+  starterError,
+  onRetryStarters,
   openingStarter = null,
   onOpenStarter,
 }: {
   apps: AppSummary[];
   loading: boolean;
   onOpenApp: (app: AppSummary) => void;
-  starters?: StarterApp[];
+  starters: StarterApp[];
+  starterError: boolean;
+  onRetryStarters: () => void;
   openingStarter?: string | null;
   onOpenStarter?: (starter: StarterApp) => void;
 }) {
   const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase();
-  const shown = apps.filter((a) => !q || a.title.toLowerCase().includes(q) || a.session_title.toLowerCase().includes(q));
-  const shownStarters = starters.filter((s) => !q || s.name.toLowerCase().includes(q) || s.blurb.toLowerCase().includes(q));
+  const normalize = (text: string) => text.toLowerCase().replace(/[-\s]+/g, " ").trim();
+  const q = normalize(query);
+  const shown = apps.filter((a) => !q || normalize(a.title).includes(q) || normalize(a.session_title).includes(q));
+  const shownStarters = starters.filter((s) => !q || normalize(s.name).includes(q) || normalize(s.blurb).includes(q));
 
   return (
     <div className="animate-page-in relative z-10 flex-1 overflow-y-auto">
@@ -54,11 +59,26 @@ export function AppsPage({
           </div>
         </div>
 
+        {!starters.length && (
+          <div role="status" className="mt-8 flex items-center gap-3 text-[13px] text-[#636873]">
+            {starterError ? (
+              <>
+                We couldn’t load the starter apps.
+                <button type="button" onClick={onRetryStarters} className="font-medium text-[#111113] underline underline-offset-4">
+                  Try again
+                </button>
+              </>
+            ) : (
+              <><Loader2 className="h-4 w-4 animate-spin" /> Loading starter apps…</>
+            )}
+          </div>
+        )}
+
         {shownStarters.length > 0 && onOpenStarter && (
           <section className="mt-8">
             <div className="flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5 text-[#7B808A]" />
-              <h2 className="text-[13px] font-medium text-[#111113]">Starter apps</h2>
+              <h2 className="text-[13px] font-medium text-[#111113]">Starter apps ({shownStarters.length})</h2>
               <span className="text-[12px] text-[#9CA3AF]">Built in OpenUI. Opening one gives you your own copy in a new chat.</span>
             </div>
             <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
@@ -80,18 +100,13 @@ export function AppsPage({
           <h2 className="mt-10 text-[13px] font-medium text-[#111113]">Your apps</h2>
         )}
 
-        {shown.length === 0 && shownStarters.length > 0 ? null : shown.length === 0 ? (
+        {shown.length === 0 && (shownStarters.length > 0 || !starters.length) ? null : shown.length === 0 ? (
           <div className="flex flex-col items-center py-24 text-center text-[13px] text-[#9CA3AF]">
             {loading ? (
               <span className="inline-flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Loading your apps…
               </span>
-            ) : apps.length === 0 ? (
-              <>
-                <LayoutGrid className="mb-3 h-8 w-8 text-[#C9CDD4]" />
-                Open a starter to create your first app.
-              </>
             ) : (
               "No apps match."
             )}

@@ -196,3 +196,37 @@ test('new app fixes a missing user requirement before saving and retests the pat
   assert.match(row.sections[0].code,/Price/);
   assert.equal(result.toolCalls.filter(c=>c.tool==='verify_app' && c.status==='ok').length,2);
 });
+
+test('a batch with file reads waits for evidence before publishing the board', async t => {
+  const row = {id:'board',sections:[],editable:false};
+  let inserted = 0;
+  t.mock.method(db, 'query', async (sql, args) => {
+    if (sql.includes('FROM sources') || sql.includes('FROM artifacts WHERE session_id')) return {rows:[]};
+    if (sql.includes('INSERT INTO artifacts')) inserted++;
+    if (sql.includes('UPDATE artifacts SET title')) row.sections = JSON.parse(args[3]);
+    return {rows:[{...row}]};
+  });
+  const api = new Anthropic({apiKey:'test'});
+  let calls = 0;
+  const tool = (name,input,id) => ({type:'tool_use',name,id,input});
+  t.mock.method(Object.getPrototypeOf(api.messages), 'stream', request => ({
+    on() {},
+    finalMessage:async () => {
+      if (++calls === 1) return {stop_reason:'tool_use',content:[
+        tool('list_session_sources',{},'files'),
+        tool('open_board',{title:'Pending',code:'root = Txt("Unverified")'},'early'),
+      ]};
+      assert.equal(inserted, 0);
+      const results = request.messages.at(-1).content;
+      assert.deepEqual(results.map(r=>[r.tool_use_id,r.is_error]), [['files',false],['early',true]]);
+      return {stop_reason:'tool_use',content:[
+        tool('open_board',{title:'Files',code:'root = Txt("No files attached")',say:'No files attached'},'ready'),
+      ]};
+    },
+  }));
+  const answer = await runChatAgent({userId:'a',sessionId:'b',designSystem:DEFAULT_DESIGN_SYSTEM,
+    history:[],userMessage:'List my attachments',modelId:'claude-sonnet'});
+  assert.equal(calls, 2);
+  assert.equal(inserted, 1);
+  assert.match(answer.artifact.sections[0].code,/No files attached/);
+});

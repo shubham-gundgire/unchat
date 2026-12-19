@@ -34,7 +34,7 @@ function forecastIntent(message, history = []) {
   if (!explicit && !(follow && (saved || repeated))) return null;
   const tomorrow = /\btomorrow\b/i.test(text);
   const days = dayCount(text) ?? (/\b(week|weekly)\b/i.test(text) ? 7 : 1);
-  const simple = !/\b(morning|noon|afternoon|evening|tonight|night|hourly|hours?|currently|right now|now|current|humidity|conditions now|ago|fahrenheit|monday|tuesday|wednesday|thursday|friday|saturday|sunday|pack|wear|advice|recommend|advisory|alerts?|workout|schedule|itinerary|event|travel|safe|should|air quality|aqi|compare|vs|plan|trip|app|build|make|dashboard|yesterday|last|history|historical|why|explain|between|from|weekend|chart|graph)\b/i.test(text);
+  const simple = (follow || !/\band\b/i.test(text)) && !/\b(also|plus|nearby|restaurants?|cafés?|reviews?|prices?|videos?|morning|noon|afternoon|evening|tonight|night|hourly|hours?|currently|right now|now|current|humidity|conditions now|ago|fahrenheit|monday|tuesday|wednesday|thursday|friday|saturday|sunday|pack|wear|advice|recommend|advisory|alerts?|workout|schedule|itinerary|event|travel|safe|should|air quality|aqi|compare|vs|plan|trip|app|build|make|dashboard|yesterday|last|history|historical|why|explain|between|from|weekend|chart|graph)\b/i.test(text);
   const extract = s => {
     const bare = s.trim().replace(/[?.!]+$/, '').replace(/^(?:what(?:'s| is)|show me|give me|tell me|how(?:'s| is)|check) (?:the )?/i,'')
       .replace(/\b(?:for )?(?:the )?(?:next |coming )?(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen)[ -]days?\b/ig,'')
